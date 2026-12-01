@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Advanced Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Advanced Task Manager</h1>
+      <a href="statistics.html">Statistics</a>
+    </header>
+
+    <p id="message" role="status"></p>
+
+    <section>
+      <h2 id="form-title">New task</h2>
+      <form id="task-form">
+        <input type="hidden" id="task-id">
+        <label>Title <input id="title" required></label>
+        <label>Description <textarea id="description" rows="2"></textarea></label>
+        <label>Category <select id="category" required></select></label>
+        <div class="row">
+          <button type="submit" id="save-btn">Add task</button>
+          <button type="button" id="cancel-btn" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <h2>New category</h2>
+      <form id="category-form" class="row">
+        <input id="category-name" placeholder="e.g. Fitness" required>
+        <button type="submit">Add category</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Tasks</h2>
+      <div class="row filters">
+        <label>Category <select id="filter-category"></select></label>
+        <label>Status
+          <select id="filter-status">
+            <option value="all">All</option>
+            <option value="false">Incomplete</option>
+            <option value="true">Completed</option>
+          </select>
+        </label>
+      </div>
+      <ul id="task-list"></ul>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
