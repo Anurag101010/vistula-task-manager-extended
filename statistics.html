@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Statistics</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Task statistics</h1>
+      <a href="index.html">Back to tasks</a>
+    </header>
+    <p id="message" role="status"></p>
+    <button id="refresh-btn">Refresh Statistics</button>
+    <ul id="stats"></ul>
+    <h2>Tasks per category</h2>
+    <ul id="by-category"></ul>
+    <p>Implemented by student ID: <strong id="student-id"></strong></p>
+  </main>
+  <script>
+    // Student ID of the person who implemented this page (change it in each repo)
+    const STUDENT_ID = "74379";
+    document.getElementById("student-id").textContent = STUDENT_ID;
+
+    async function getJson(config, path) {
+      const res = await fetch(`${config.supabaseUrl}/rest/v1/${path}`, {
+        headers: {
+          apikey: config.supabaseKey,
+          ...(config.supabaseKey.startsWith("eyJ") && { Authorization: `Bearer ${config.supabaseKey}` }),
+        },
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    async function loadStats() {
+      const msg = document.getElementById("message");
+      msg.textContent = "";
+      try {
+        const config = await (await fetch("config.json")).json();
+        const [tasks, categories] = await Promise.all([
+          getJson(config, "tasks?select=id,completed,category_id"),
+          getJson(config, "categories?select=id,name&order=name.asc"),
+        ]);
+        const total = tasks.length;
+        const done = tasks.filter((t) => t.completed).length;
+        const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+        document.getElementById("stats").innerHTML = `
+          <li>Total tasks: <strong>${total}</strong></li>
+          <li>Completed: <strong>${done}</strong></li>
+          <li>Incomplete: <strong>${total - done}</strong></li>
+          <li>Completed percentage: <strong>${percent}%</strong></li>`;
+
+        document.getElementById("by-category").innerHTML = categories.map((c) => {
+          const n = tasks.filter((t) => t.category_id === c.id).length;
+          const li = document.createElement("li");
+          li.textContent = `${c.name}: ${n}`;
+          return li.outerHTML;
+        }).join("");
+      } catch (err) {
+        console.error(err);
+        msg.textContent = "Could not load statistics: " + err.message;
+      }
+    }
+
+    document.getElementById("refresh-btn").addEventListener("click", loadStats);
+    loadStats();
+  </script>
+</body>
+</html>
